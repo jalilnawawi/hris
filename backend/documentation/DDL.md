@@ -148,6 +148,10 @@ unique:
 | id          | SERIAL    | PRIMARY KEY |
 | name        | VARCHAR(50) | UNIQUE, NOT NULL |
 | description | VARCHAR(255) | NULL |
+| is_deduct_balance | BOOLEAN | NOT NULL DEFAULT TRUE |
+| is_paid     | BOOLEAN   | NOT NULL DEFAULT TRUE |
+| max_backdate_days | INT | NOT NULL DEFAULT 0 CHECK (max_backdate_days BETWEEN 0 AND 30) |
+| is_attachment_required | BOOLEAN | NOT NULL DEFAULT FALSE |
 | created_at  | TIMESTAMPTZ | DEFAULT CURRENT_TIMESTAMP |
 | updated_at  | TIMESTAMPTZ | DEFAULT CURRENT_TIMESTAMP |
 | created_by  | UUID      | FOREIGN KEY REFERENCES users(id) |
@@ -157,12 +161,14 @@ unique:
 | Column Name | Data Type | Constraints |
 |-------------|-----------|-------------|
 | id          | SERIAL      | PRIMARY KEY |
-| employee_id | UUID      | FOREIGN KEY REFERENCES employees(id) |
-| leave_id    | INT       | FOREIGN KEY REFERENCES master_leave(id) |
+| employee_id | UUID      | NOT NULL, FOREIGN KEY REFERENCES employees(id) |
+| leave_id    | INT       | NOT NULL, FOREIGN KEY REFERENCES master_leave(id) |
 | year        | INT       | NOT NULL |
-| balance     | INT       | NOT NULL |
+| balance     | INT       | NOT NULL CHECK (balance >= 0) (sisa hari cuti) |
 | created_at  | TIMESTAMPTZ | DEFAULT CURRENT_TIMESTAMP |
 | updated_at  | TIMESTAMPTZ | DEFAULT CURRENT_TIMESTAMP |
+| created_by  | UUID      | FOREIGN KEY REFERENCES users(id) |
+| updated_by  | UUID      | FOREIGN KEY REFERENCES users(id) |
 indexes:
 - idx_leave_balance_leave_id: (leave_id)
 unique:
@@ -172,12 +178,13 @@ unique:
 | Column Name | Data Type | Constraints |
 |-------------|-----------|-------------|
 | id          | UUID      | PRIMARY KEY DEFAULT gen_random_uuid() |
-| employee_id | UUID      | FOREIGN KEY REFERENCES employees(id) |
-| leave_id | INT      | FOREIGN KEY REFERENCES master_leave(id) |
+| employee_id | UUID      | NOT NULL, FOREIGN KEY REFERENCES employees(id) |
+| leave_id    | INT       | NOT NULL, FOREIGN KEY REFERENCES master_leave(id) |
 | start_date  | DATE      | NOT NULL |
 | end_date    | DATE      | NOT NULL |
 | total_days  | INT       | NOT NULL |
-| reason      | TEXT      | NOT NULL |
+| reason      | VARCHAR(255) | NULL |
+| attachment  | VARCHAR(255) | NULL (fid SeaweedFS, tanpa TTL) |
 | approver_id | UUID      | NULL, FOREIGN KEY REFERENCES employees(id) |
 | status      | VARCHAR(20) | NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'cancelled')) |
 | created_at  | TIMESTAMPTZ | DEFAULT CURRENT_TIMESTAMP |

@@ -211,7 +211,7 @@ indexes:
 | Column Name | Data Type | Constraints |
 |-------------|-----------|-------------|
 | id          | SERIAL    | PRIMARY KEY |
-| department_id | INT       | FOREIGN KEY REFERENCES departments(id) |
+| department_id | INT       | NOT NULL, FOREIGN KEY REFERENCES departments(id) |
 | name        | VARCHAR(100) | NOT NULL |
 | description | VARCHAR(255) | NULL |
 | target      | INT       | NOT NULL |
@@ -227,8 +227,8 @@ unique:
 | Column Name | Data Type | Constraints |
 |-------------|-----------|-------------|
 | id          | UUID      | PRIMARY KEY DEFAULT gen_random_uuid() |
-| employee_id | UUID      | FOREIGN KEY REFERENCES employees(id) |
-| kpi_id      | INT       | FOREIGN KEY REFERENCES master_kpi(id) |
+| employee_id | UUID      | NOT NULL, FOREIGN KEY REFERENCES employees(id) |
+| kpi_id      | INT       | NOT NULL, FOREIGN KEY REFERENCES master_kpi(id) |
 | score       | INT       | NOT NULL |
 | period      | DATE      | NOT NULL (tanggal 1 bulan periode, mis. 2026-11-01) |
 | evaluation_date | DATE      | NOT NULL |

@@ -321,6 +321,10 @@ indexes:
 | old_data    | JSONB     | NULL |
 | new_data    | JSONB     | NULL |
 | created_at  | TIMESTAMPTZ | DEFAULT CURRENT_TIMESTAMP |
+indexes:
+- idx_audit_logs_created_at: (created_at)
+- idx_audit_logs_table_name_record_id: (table_name, record_id)
+- idx_audit_logs_user_id: (user_id)
 ---
 ## Worker Jobs Table (worker_jobs)
 | Column Name | Data Type | Constraints |

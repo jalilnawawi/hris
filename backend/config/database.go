@@ -22,7 +22,7 @@ func NewPool(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	if err != nil {
 		return nil, err
 	}
-	pingCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	pingCtx, cancel := context.WithTimeout(ctx, 15*time.Second) // Supavisor bisa lambat saat pool pertama kali dibuka
 	defer cancel()
 	if err := pool.Ping(pingCtx); err != nil {
 		pool.Close()
@@ -54,11 +54,16 @@ func isRetryable(err error) bool {
 }
 
 // Migrate menjalankan migrasi dari folder migrations/ (embed). direction: "up" atau "down" (satu step).
-func Migrate(pool *pgxpool.Pool, direction string) error {
+func Migrate(ctx context.Context, url, direction string) error {
 	src, err := iofs.New(migrations.FS, ".")
 	if err != nil {
 		return err
 	}
+	pool, err := NewPool(ctx, url)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
 	db := stdlib.OpenDBFromPool(pool)
 	defer db.Close()
 	driver, err := migratepgx.WithInstance(db, &migratepgx.Config{})

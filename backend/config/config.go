@@ -41,6 +41,8 @@ func Load() (*Config, error) {
 			return nil, fmt.Errorf("%s wajib diisi", k)
 		}
 	}
+	// Harus koneksi session (direct atau session pooler 5432), bukan transaction pooler 6543:
+	// migrasi butuh advisory lock dan pgx memakai prepared statement.
 	// url.URL meng-escape karakter khusus di password.
 	dbURL := url.URL{
 		Scheme:   "postgres",

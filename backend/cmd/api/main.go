@@ -43,18 +43,17 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	if len(os.Args) == 3 && os.Args[1] == "migrate" {
+		return config.Migrate(ctx, cfg.DatabaseURL, os.Args[2])
+	}
+	if err := config.Migrate(ctx, cfg.DatabaseURL, "up"); err != nil {
+		return err
+	}
 	pool, err := config.NewPool(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return err
 	}
 	defer pool.Close()
-
-	if len(os.Args) == 3 && os.Args[1] == "migrate" {
-		return config.Migrate(pool, os.Args[2])
-	}
-	if err := config.Migrate(pool, "up"); err != nil {
-		return err
-	}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) {

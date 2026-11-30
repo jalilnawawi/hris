@@ -41,11 +41,20 @@ func Write(ctx context.Context, tx pgx.Tx, e Entry) error {
 	if err != nil {
 		return err
 	}
+	// JSON dikirim sebagai text lalu di-cast: []byte di simple protocol terkirim sebagai bytea.
 	_, err = tx.Exec(ctx,
 		`INSERT INTO audit_logs (user_id, action, table_name, record_id, old_data, new_data)
-		 VALUES ($1, $2, $3, $4, $5, $6)`,
-		e.UserID, e.Action, e.Table, e.RecordID, oldData, newData)
+		 VALUES ($1, $2, $3, $4, $5::text::jsonb, $6::text::jsonb)`,
+		e.UserID, e.Action, e.Table, e.RecordID, textOrNil(oldData), textOrNil(newData))
 	return err
+}
+
+func textOrNil(b []byte) *string {
+	if b == nil {
+		return nil
+	}
+	s := string(b)
+	return &s
 }
 
 // sanitize ubah snapshot ke JSON dan buang key sensitif di level atas object.
